@@ -1,5 +1,5 @@
 /* ==========================================================================
-   DEAD CENTER — v6.0.0 Tactical Core Defense Engine
+   DEAD CENTER — v6.1.0 Tactical Core Defense Engine
    Architects: AKSHIT AKKAPATRUNI & AARYAN KUMAR SINGH
    v3.0 Upgrades:
      - Pro Sci-Fi Typography & Refined Architects Signature
@@ -19,7 +19,7 @@
      ------------------------------------------------------------------------ */
   const BRAND = {
     name: "DEAD CENTER",
-    version: "6.0.0",
+    version: "6.1.0",
     creators: "AKSHIT AKKAPATRUNI & AARYAN KUMAR SINGH"
   };
 
@@ -1515,7 +1515,8 @@
 
       this.width = window.innerWidth;
       this.height = window.innerHeight;
-      this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const isCoarse = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
+      this.dpr = Math.min(window.devicePixelRatio || 1, isCoarse ? 1.5 : 2);
 
       this.state = "TITLE"; // TITLE, PLAYING, PAUSED, DRAFT, GAMEOVER
       this.hoveredUpgrade = null;
@@ -1533,6 +1534,7 @@
       };
 
       this.mouse = { x: this.width * 0.76, y: this.height * 0.45 };
+      this.touchAimActive = false;
 
       this.coreRadius = 34;
       this.shieldRadius = 86;
@@ -1729,7 +1731,8 @@
     resize() {
       this.width = window.innerWidth;
       this.height = window.innerHeight;
-      this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const isCoarse = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
+      this.dpr = Math.min(window.devicePixelRatio || 1, isCoarse ? 1.5 : 2);
       this.canvas.width = Math.floor(this.width * this.dpr);
       this.canvas.height = Math.floor(this.height * this.dpr);
       this.canvas.style.width = `${this.width}px`;
@@ -1812,7 +1815,7 @@
       if (instant) {
         this.cam.x = this.cam.targetX;
         this.cam.y = this.cam.targetY;
-        this.cam.zoom = 1.0;
+        this.cam.zoom = this.cam.targetZoom;
       }
       this.spawnShockwave(0, 0, this.getSkin().primary, 260, 2.5);
       this.ui.enterCombatUI(this.run);
@@ -3971,6 +3974,26 @@
       this._drawCore(ctx);
       this._drawShield(ctx);
 
+      // 9a. Mobile Touch-Drag Tactile Reticle (shows exact finger aim vector while dragging)
+      if (this.touchAimActive) {
+        const wmx = (this.mouse.x - this.cam.x) / this.cam.zoom;
+        const wmy = (this.mouse.y - this.cam.y) / this.cam.zoom;
+        const skinCol = this.getSkin().primary;
+        ctx.save();
+        ctx.strokeStyle = skinCol;
+        ctx.globalAlpha = 0.55;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(wmx, wmy, 20, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.globalAlpha = 0.85;
+        ctx.fillStyle = skinCol;
+        ctx.beginPath();
+        ctx.arc(wmx, wmy, 3.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
       // 9b. Clean Standby Hangar Label on Title Screen so players never think a round glitched
       if (this.state === "TITLE") {
         this._drawTitleStandbyHud(ctx);
@@ -4314,8 +4337,8 @@
       const isIdle = this.state === "TITLE" && this.titleIdleTimer >= 15;
       const ringR = isShowcase ? this.shieldRadius + 78 : isIdle ? 190 : 275;
       const text = isIdle
-        ? "SECTOR 00 // ENGINEERED BY AKSHIT AKKAPATRUNI & AARYAN KUMAR SINGH // DEAD CENTER v6.0 // "
-        : "SYS.ARCHITECTS // AKSHIT AKKAPATRUNI  ×  AARYAN KUMAR SINGH  //  DEAD CENTER v6.0  ";
+        ? "SECTOR 00 // ENGINEERED BY AKSHIT AKKAPATRUNI & AARYAN KUMAR SINGH // DEAD CENTER v6.1 // "
+        : "SYS.ARCHITECTS // AKSHIT AKKAPATRUNI  ×  AARYAN KUMAR SINGH  //  DEAD CENTER v6.1  ";
       ctx.save();
       ctx.rotate(this.clock * (isShowcase ? 0.28 : 0.14));
       ctx.font = isShowcase ? "700 11px 'JetBrains Mono', monospace" : "600 9.5px 'JetBrains Mono', monospace";
@@ -5330,7 +5353,7 @@
           this.applySettingsToDOM();
           this.syncMuteUI();
           this.refreshAllMenus();
-          this.showToast("LOCAL TELEMETRY PURGED // RESET TO v6.0 DEFAULTS", "crimson");
+          this.showToast("LOCAL TELEMETRY PURGED // RESET TO v6.1 DEFAULTS", "crimson");
         }
       });
     }
@@ -6347,10 +6370,12 @@
       const pilotTag = this.save.data.callsign ? `👤 Pilot: ${this.save.data.callsign}${this.game && this.game.isArchitectCallsign() ? " [★ ARCHITECT]" : ""}` : null;
       const rawName = (this.save.data.callsign || "AGENT").replace(/[:\s]+/g, "_");
       const rivalCode = `${rawName}:${run.score}:${rank}`;
-      const isWebHosted = window.location.protocol === "http:" || window.location.protocol === "https:";
+      let inIframe = false;
+      try { inIframe = window.self !== window.top; } catch (_) { inIframe = true; }
+      const isWebHosted = !inIframe && (window.location.protocol === "http:" || window.location.protocol === "https:");
       const shareUrl = isWebHosted ? `${window.location.origin}${window.location.pathname}?rival=${encodeURIComponent(rivalCode)}` : null;
       const text = [
-        `⚡ DEAD CENTER v6.0 — BEAT MY SCORE${run.glassCannon ? " [☠ GLASS CANNON 1HP]" : ""}`,
+        `⚡ DEAD CENTER v6.1 — BEAT MY SCORE${run.glassCannon ? " [☠ GLASS CANNON 1HP]" : ""}`,
         ...(pilotTag ? [pilotTag] : []),
         `🏆 Rank: ${rank}  |  Score: ${run.score.toLocaleString()} PTS`,
         `⏱ Time: ${formatTime(run.time)}  |  Deflects: ${run.deflects}  |  Peak Zone: Z-0${run.peakZone || 1}`,
@@ -6512,7 +6537,7 @@
       ctx.fillStyle = "#FFB800";
       ctx.font = "700 14px 'JetBrains Mono', Consolas, monospace";
       ctx.textAlign = "right";
-      ctx.fillText("DEAD CENTER v6.0", 1128, 574);
+      ctx.fillText("DEAD CENTER v6.1", 1128, 574);
 
       const link = document.createElement("a");
       link.download = `DEAD-CENTER-Scorecard-${run.score}.png`;
@@ -6592,18 +6617,40 @@
     if (rivalParam) ui.parseAndSetRival(rivalParam);
   } catch (_) {}
 
+  // v6.1 CrazyGames / Embedded Iframe Detection (auto-hides custom fullscreen button)
+  try {
+    if (window.self !== window.top || /crazygames/i.test(window.location.hostname)) {
+      document.body.classList.add("in-iframe");
+    }
+  } catch (_) {
+    document.body.classList.add("in-iframe");
+  }
+
+  // Real mouse movement clears touch-device class (prevents false mobile HUD on touchscreen laptops)
+  window.addEventListener("pointermove", (e) => {
+    if (e.pointerType === "mouse") {
+      document.body.classList.remove("touch-device");
+      game.touchAimActive = false;
+      game.mouse.x = e.clientX;
+      game.mouse.y = e.clientY;
+    }
+  });
+
   window.addEventListener("mousemove", (e) => {
-    game.mouse.x = e.clientX;
-    game.mouse.y = e.clientY;
+    if (!game.touchAimActive) {
+      game.mouse.x = e.clientX;
+      game.mouse.y = e.clientY;
+    }
   });
 
   canvas.addEventListener("mousedown", (e) => {
+    if (document.body.classList.contains("touch-device")) return;
     audio.unlock();
     if (e.button === 0) game.triggerDeflect();
     else if (e.button === 2) game.triggerEmpNova();
   });
 
-  // v4.0 Mobile Touch Drag-to-Aim + Quick Tap-to-Deflect
+  // v6.1 Bulletproof Multi-Touch Drag-to-Aim + Quick Tap-to-Deflect (window-tracked so drags never drop!)
   let touchAimId = null;
   let touchStartX = 0;
   let touchStartY = 0;
@@ -6613,45 +6660,62 @@
   canvas.addEventListener("touchstart", (e) => {
     document.body.classList.add("touch-device");
     audio.unlock();
-    if (e.touches.length > 0 && touchAimId === null) {
+    if (touchAimId === null && e.changedTouches.length > 0) {
       const t = e.changedTouches[0];
       touchAimId = t.identifier;
       touchStartX = t.clientX;
       touchStartY = t.clientY;
       touchStartTime = performance.now();
       touchMovedDist = 0;
+      game.touchAimActive = true;
       game.mouse.x = t.clientX;
       game.mouse.y = t.clientY;
     }
     e.preventDefault();
   }, { passive: false });
 
-  canvas.addEventListener("touchmove", (e) => {
+  window.addEventListener("touchmove", (e) => {
+    if (touchAimId === null) return;
     for (let i = 0; i < e.changedTouches.length; i++) {
       const t = e.changedTouches[i];
       if (t.identifier === touchAimId) {
         touchMovedDist = Math.max(touchMovedDist, Math.hypot(t.clientX - touchStartX, t.clientY - touchStartY));
         game.mouse.x = t.clientX;
         game.mouse.y = t.clientY;
+        if (e.cancelable) e.preventDefault();
+        break;
       }
     }
-    e.preventDefault();
   }, { passive: false });
 
   const endAimTouch = (e) => {
+    if (touchAimId === null) return;
     for (let i = 0; i < e.changedTouches.length; i++) {
       const t = e.changedTouches[i];
       if (t.identifier === touchAimId) {
         const dtMs = performance.now() - touchStartTime;
-        if (dtMs < 230 && touchMovedDist < 22) {
+        if (dtMs < 240 && touchMovedDist < 24) {
           game.triggerDeflect();
         }
         touchAimId = null;
+        game.touchAimActive = false;
+        break;
       }
     }
   };
-  canvas.addEventListener("touchend", endAimTouch, { passive: true });
-  canvas.addEventListener("touchcancel", endAimTouch, { passive: true });
+  window.addEventListener("touchend", endAimTouch, { passive: true });
+  window.addEventListener("touchcancel", endAimTouch, { passive: true });
+
+  // v6.1 iOS / Mobile Tab-Switch & Audio Resume Safety (CrazyGames Technical Requirement)
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+      touchAimId = null;
+      game.touchAimActive = false;
+      if (game.state === "PLAYING") game.togglePause();
+    } else if (audio.ctx && audio.ctx.state === "suspended") {
+      audio.ctx.resume().catch(() => {});
+    }
+  });
 
   canvas.addEventListener("contextmenu", (e) => e.preventDefault());
 

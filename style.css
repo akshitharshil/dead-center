@@ -1,5 +1,5 @@
 /* ==========================================================================
-   DEAD CENTER v6.0 — Flagship Sci-Fi Tactical UI Stylesheet
+   DEAD CENTER v6.1 — Flagship Sci-Fi Tactical UI Stylesheet
    Architects: AKSHIT AKKAPATRUNI & AARYAN KUMAR SINGH
    Typography: Space Grotesk / Rajdhani (Display) · Inter (UI) · JetBrains Mono (Telemetry)
    Palette: Obsidian #06090F | Cryo Cyan #00E5FF | Solar Gold #FFB800 | Threat Crimson #FF2A55
@@ -259,8 +259,12 @@ body.overdrive-active .fx-overdrive-frame {
 
 body.state-playing .title-overlay {
   opacity: 0;
+  visibility: hidden;
   transform: scale(1.04);
-  pointer-events: none;
+  pointer-events: none !important;
+}
+body.state-playing .title-overlay * {
+  pointer-events: none !important;
 }
 
 .title-topbar {
@@ -2477,5 +2481,293 @@ body.touch-device .touch-controls {
   }
   .hof-row > :nth-child(5) {
     display: none;
+  }
+}
+
+/* ==========================================================================
+   v6.1 — MOBILE TOUCH & INTERFACE FIX + CRAZYGAMES PORTAL COMPLIANCE
+   ========================================================================== */
+
+/* Auto-hide custom fullscreen button inside CrazyGames / embedded iframes */
+body.in-iframe #btn-fullscreen {
+  display: none !important;
+}
+
+/* Smooth touch scrolling inside scrollable panels & modals (canvas stays locked) */
+.title-console,
+.modal-panel,
+.armory-tab-pane,
+.manual-pane,
+.medals-grid {
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+}
+
+/* Portrait Phone & Narrow Viewport Overhaul (360px - 640px) — Zero Clipping! */
+@media (max-width: 640px) {
+  .title-overlay {
+    padding: max(10px, env(safe-area-inset-top)) 10px max(10px, env(safe-area-inset-bottom));
+    gap: 6px;
+  }
+  .title-topbar {
+    gap: 6px;
+    width: 100%;
+    max-width: 100%;
+  }
+  .sys-status-group {
+    padding: 5px 8px;
+    gap: 5px;
+    flex-shrink: 0;
+  }
+  .sys-status-label,
+  .sys-status-group .divider-pipe {
+    display: none;
+  }
+  .topbar-right {
+    gap: 5px;
+    flex-wrap: nowrap;
+    min-width: 0;
+  }
+  #btn-fullscreen {
+    display: none;
+  }
+  .manual-pill-btn {
+    height: 32px;
+    padding: 0 8px;
+  }
+  .shard-pill {
+    padding: 5px 8px;
+    gap: 4px;
+    font-size: 11.5px;
+  }
+  .icon-btn {
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+  }
+  .title-console {
+    width: 100%;
+    max-width: 100%;
+    padding: 12px 13px 10px;
+    gap: 8px;
+  }
+  .rig-quick-bar {
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 6px 8px;
+  }
+  .rig-pills {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px;
+  }
+  .rig-pill {
+    padding: 5px 4px;
+    font-size: 10.5px;
+    text-align: center;
+  }
+  .mutator-pill {
+    width: 100%;
+    padding: 5px 8px;
+    text-align: center;
+  }
+  .deck-nav {
+    gap: 6px;
+  }
+  .deck-btn {
+    padding: 7px 9px;
+  }
+  .deck-name {
+    font-size: 13px;
+  }
+  .architect-signature {
+    width: 100%;
+    padding: 7px 10px;
+    gap: 8px;
+  }
+  .sig-names {
+    font-size: 10.5px;
+    gap: 4px;
+  }
+
+  /* Non-Overlapping Mobile Combat HUD (fits 360px+ cleanly!) */
+  .hud-left-stack {
+    top: max(8px, env(safe-area-inset-top));
+    left: 8px;
+    width: 122px;
+  }
+  .hud-top-left {
+    padding: 7px 8px;
+  }
+  .hud-top-left .ui-meta-xs {
+    font-size: 8.5px;
+  }
+  #hud-hp-text {
+    font-size: 10px;
+  }
+  .hud-top-center {
+    top: max(8px, env(safe-area-inset-top));
+    left: 50%;
+    transform: translateX(-50%);
+    max-width: calc(100vw - 180px);
+  }
+  .score-cluster {
+    gap: 8px;
+    padding: 5px 9px;
+  }
+  .score-val {
+    font-size: 13.5px;
+  }
+  .combo-val {
+    font-size: 12.5px;
+  }
+  .hud-top-right {
+    top: max(8px, env(safe-area-inset-top));
+    right: 8px;
+    gap: 4px;
+  }
+  .hud-quick-btns {
+    flex-direction: row;
+    gap: 4px;
+  }
+  .hud-quick-btn {
+    width: 34px;
+    height: 32px;
+  }
+  .boss-bar,
+  .overdrive-bar,
+  .rival-hud-bar {
+    width: calc(100vw - 24px);
+    max-width: 340px;
+  }
+  .transmission-card {
+    width: calc(100vw - 20px);
+    padding: 7px 10px;
+  }
+  .modal-backdrop,
+  .modal-backdrop.side-dock {
+    padding: 10px;
+  }
+  .modal-panel,
+  .armory-panel {
+    width: 100%;
+    max-height: calc(100dvh - 20px);
+    padding: 14px 14px;
+    gap: 10px;
+  }
+  .modal-header h2 {
+    font-size: 20px;
+  }
+  .touch-controls {
+    left: 12px;
+    right: 12px;
+    bottom: max(14px, env(safe-area-inset-bottom));
+  }
+  .touch-action-btn {
+    width: 92px;
+    height: 70px;
+  }
+}
+
+/* Compact Landscape & CrazyGames Iframe Safeguard (800x450 mobile / 821x462 & 907x510 desktop) */
+@media (max-height: 540px) {
+  .title-overlay {
+    padding: 8px 14px;
+    gap: 4px;
+  }
+  .title-console {
+    width: min(390px, calc(100vw - 28px));
+    padding: 10px 14px 9px;
+    gap: 6px;
+  }
+  .console-tag,
+  .console-subtitle,
+  .keybind-strip,
+  .hint-chip {
+    display: none;
+  }
+  .game-logo {
+    font-size: 24px;
+  }
+  .mode-tab {
+    padding: 5px 4px;
+  }
+  .mode-name {
+    font-size: 11.5px;
+  }
+  .rig-quick-bar {
+    padding: 4px 8px;
+  }
+  .btn-play-hero {
+    padding: 7px 12px;
+  }
+  .play-icon-badge {
+    width: 28px;
+    height: 28px;
+  }
+  .play-hero-title {
+    font-size: 16px;
+  }
+  .deck-btn {
+    padding: 5px 8px;
+  }
+  .deck-idx {
+    display: none;
+  }
+  .deck-name {
+    font-size: 12.5px;
+  }
+  .architect-signature {
+    padding: 5px 10px;
+    gap: 8px;
+  }
+  .sig-label {
+    display: none;
+  }
+  .sig-accent {
+    height: 18px;
+  }
+  .sig-names {
+    font-size: 11px;
+  }
+  .hud-left-stack {
+    top: 8px;
+    left: 10px;
+    width: 175px;
+  }
+  .hud-top-left {
+    padding: 7px 10px;
+  }
+  .hud-zone-row {
+    display: none;
+  }
+  .hud-top-center {
+    top: 8px;
+  }
+  .score-cluster {
+    padding: 5px 12px;
+    gap: 12px;
+  }
+  .score-val {
+    font-size: 16px;
+  }
+  .hud-top-right {
+    top: 8px;
+    right: 10px;
+  }
+  .hud-nova-panel {
+    width: 175px;
+    padding: 7px 10px;
+  }
+  .deflect-strip {
+    padding: 4px 10px;
+  }
+  .hud-bottom-center {
+    bottom: 8px;
+  }
+  .touch-action-btn {
+    width: 86px;
+    height: 64px;
   }
 }
