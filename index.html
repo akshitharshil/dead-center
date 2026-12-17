@@ -1,0 +1,994 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>DEAD CENTER — v6.0 Tactical Core Defense</title>
+  <!-- Option B: Pro Sci-Fi Web Fonts with Clean Offline Fallbacks -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Rajdhani:wght@600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="state-title">
+  <!-- LIVE INTERACTIVE GAME CANVAS -->
+  <canvas id="gameCanvas" aria-label="DEAD CENTER Tactical Arena"></canvas>
+
+  <!-- TACTICAL OVERLAY FX (VIGNETTE, SCANLINES, OVERDRIVE & CHROMATIC IMPACT) -->
+  <div id="fx-overlay" class="fx-overlay" aria-hidden="true">
+    <div class="fx-vignette"></div>
+    <div class="fx-scanlines"></div>
+    <div id="fx-overdrive-frame" class="fx-overdrive-frame"></div>
+    <div id="fx-chromatic-flash" class="fx-chromatic-flash"></div>
+    <!-- v6.0 CINEMATIC BOSS WARNING SLASH -->
+    <div id="fx-boss-slash" class="fx-boss-slash hidden">
+      <div class="boss-slash-band">
+        <span class="mono micro boss-slash-sub">OMEGA THREAT DETECTED // CONTAINMENT ALERT</span>
+        <span id="fx-boss-slash-name" class="display-font boss-slash-title">THE PRISM WARDEN</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- FLOATING FPS TELEMETRY -->
+  <div id="fps-badge" class="fps-badge hidden" aria-hidden="true">60 FPS</div>
+
+  <!-- =========================================================
+       TITLE / COMMAND DECK OVERLAY (LIVE CANVAS VISIBLE BEHIND)
+       ========================================================= -->
+  <main id="title-overlay" class="ui-layer title-overlay">
+    <header class="title-topbar">
+      <div class="sys-status-group">
+        <span class="pulse-dot cyan"></span>
+        <span class="ui-meta">Containment Matrix: <strong class="text-cyan">Nominal</strong></span>
+        <span class="divider-pipe">|</span>
+        <span class="mono micro text-gold">v6.0.0</span>
+        <span class="divider-pipe">|</span>
+        <span id="title-rig-chip" class="ui-meta text-muted">Rig: Standard Arc</span>
+      </div>
+
+      <div class="topbar-right">
+        <button class="manual-pill-btn" data-open-modal="manual" title="Open Visual Field Manual &amp; Practice Range">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+            <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+          </svg>
+          <span class="display-font">FIELD MANUAL</span>
+        </button>
+
+        <div class="shard-pill" title="Dark-Matter Shards">
+          <span class="shard-icon">◈</span>
+          <span id="title-shards" class="mono tabular">0</span>
+          <span class="ui-meta-xs text-muted">SHARDS</span>
+        </div>
+
+        <!-- ONE-CLICK AUDIO MUTE BUTTON -->
+        <button class="icon-btn mute-toggle-btn" data-toggle-mute title="Mute / Unmute Audio" aria-label="Toggle Mute">
+          <svg class="icon-sound-on" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <svg class="icon-sound-off hidden" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+        </button>
+
+        <!-- MINIMALISTIC FULLSCREEN TOGGLE BUTTON (ESC EXITS NATIVELY) -->
+        <button id="btn-fullscreen" class="icon-btn" title="Toggle Fullscreen (ESC to exit)" aria-label="Toggle Fullscreen">
+          <svg class="icon-fs-enter" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 3 21 3 21 9"></polyline>
+            <polyline points="9 21 3 21 3 15"></polyline>
+            <line x1="21" y1="3" x2="14" y2="10"></line>
+            <line x1="3" y1="21" x2="10" y2="14"></line>
+          </svg>
+          <svg class="icon-fs-exit hidden" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="4 14 10 14 10 20"></polyline>
+            <polyline points="20 10 14 10 14 4"></polyline>
+            <line x1="14" y1="10" x2="21" y2="3"></line>
+            <line x1="3" y1="21" x2="10" y2="14"></line>
+          </svg>
+        </button>
+
+        <!-- ABOUT THE CREATORS (ARCHITECTS DOSSIER) BUTTON -->
+        <button class="icon-btn architects-info-btn" data-open-modal="creators" title="About the Creators · Akshit &amp; Aaryan" aria-label="About the Creators">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="16" x2="12" y2="12"></line>
+            <line x1="12" y1="8" x2="12.01" y2="8"></line>
+          </svg>
+        </button>
+
+        <!-- SETTINGS DECK BUTTON -->
+        <button class="icon-btn" data-open-modal="settings" title="Audio & Settings Deck" aria-label="Settings">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l-.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Left-Anchored Smoked Glass Command Console -->
+    <section class="title-console glass-panel corner-brackets">
+      <div class="console-tag ui-eyebrow text-cyan">360° Tactical Core Defense · Build 6.0</div>
+      <h1 class="game-logo">
+        <span class="logo-left">DEAD</span>
+        <span class="logo-right">CENTER</span>
+      </h1>
+      <p class="console-subtitle">
+        Defend the Core across 4 escalating Threat Zones. Block vectors, chain 3 Perfect Deflects for Overdrive, and purge Bosses.
+      </p>
+
+      <!-- GAME MODE SELECTOR -->
+      <div class="mode-selector" role="radiogroup" aria-label="Deployment Mode">
+        <button class="mode-tab active" data-mode="endless">
+          <span class="mode-name display-font">ENDLESS</span>
+          <span class="mode-sub ui-meta-xs">Rank Push</span>
+        </button>
+        <button class="mode-tab" data-mode="daily">
+          <span class="mode-name display-font">DAILY SEED</span>
+          <span class="mode-sub mono micro" id="mode-seed-label">SYNCED</span>
+        </button>
+        <button class="mode-tab" data-mode="bossrush">
+          <span class="mode-name display-font">BOSS RUSH</span>
+          <span class="mode-sub ui-meta-xs">3-Boss Run</span>
+        </button>
+      </div>
+
+      <!-- ACTIVE RIVAL CHALLENGE CHIP ON TITLE (URL ?rival= OR PASTED) -->
+      <div id="title-rival-banner" class="title-rival-banner hidden">
+        <div class="rival-banner-left">
+          <span class="pulse-dot gold"></span>
+          <span class="mono micro text-gold" id="title-rival-text">RIVAL TARGET: AKSHIT · 18,450 PTS</span>
+        </div>
+        <button id="btn-clear-rival" class="rival-clear-btn mono micro" title="Clear Rival Target">✕</button>
+      </div>
+
+      <!-- QUICK RIG SELECTOR & GLASS CANNON MUTATOR STRIP -->
+      <div class="rig-quick-bar">
+        <div class="rig-pills">
+          <button class="rig-pill active display-font" data-select-rig="standard">STANDARD</button>
+          <button class="rig-pill display-font" data-select-rig="twin">TWIN-180</button>
+          <button class="rig-pill display-font" data-select-rig="buckler">BUCKLER</button>
+        </div>
+        <button id="btn-glass-cannon" class="mutator-pill mono micro" title="Glass Cannon Mutator: 1 HP, No Healing, 3× Score &amp; Shards">
+          ☠ 1HP · 3×
+        </button>
+      </div>
+
+      <!-- PRIMARY PLAY BUTTON (UNMISTAKABLE FLAGSHIP CTA) -->
+      <div class="primary-actions">
+        <button id="btn-deploy" class="btn-play-hero">
+          <span class="play-hero-left">
+            <span class="play-icon-badge" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+                <polygon points="6,4 20,12 6,20"></polygon>
+              </svg>
+            </span>
+            <span class="play-hero-text">
+              <span class="play-hero-title">PLAY GAME</span>
+              <span id="btn-deploy-sub" class="play-hero-sub mono">ENDLESS · INITIATE DEFENSE</span>
+            </span>
+          </span>
+          <span class="play-hero-arrow mono" aria-hidden="true">START →</span>
+          <span class="play-sheen" aria-hidden="true"></span>
+        </button>
+      </div>
+
+      <nav class="deck-nav" aria-label="Tactical Modules">
+        <button class="deck-btn" data-open-modal="armory">
+          <span class="deck-idx mono micro">01</span>
+          <span class="deck-name display-font">ARMORY &amp; FX</span>
+          <span class="deck-meta ui-meta-xs" id="nav-armory-meta">Upgrades</span>
+        </button>
+        <button class="deck-btn" data-open-modal="contracts">
+          <span class="deck-idx mono micro">02</span>
+          <span class="deck-name display-font">CONTRACTS</span>
+          <span class="deck-meta ui-meta-xs" id="nav-contracts-meta">0/3</span>
+          <span id="contracts-badge" class="alert-dot hidden" title="Reward Ready"></span>
+        </button>
+        <button class="deck-btn" data-open-modal="telemetry">
+          <span class="deck-idx mono micro">03</span>
+          <span class="deck-name display-font">DOSSIER &amp; MEDALS</span>
+          <span class="deck-meta ui-meta-xs" id="nav-telemetry-meta">Dossier</span>
+        </button>
+        <button class="deck-btn" data-open-modal="settings">
+          <span class="deck-idx mono micro">04</span>
+          <span class="deck-name display-font">AUDIO &amp; SYS</span>
+          <span class="deck-meta ui-meta-xs">Mixer &amp; FX</span>
+        </button>
+      </nav>
+
+      <div class="keybind-strip ui-meta-xs">
+        <span><kbd>MOUSE</kbd> Aim</span>
+        <span><kbd>LMB</kbd> Deflect</span>
+        <span><kbd>RMB / SPACE</kbd> EMP Nova</span>
+        <span><kbd>ESC</kbd> Pause</span>
+        <span><kbd>R</kbd> Restart</span>
+      </div>
+    </section>
+
+    <!-- REFINED STUDIO ARCHITECTS SIGNATURE PLAQUE -->
+    <footer class="title-footer">
+      <div id="architect-plaque" class="architect-signature glass-chip" title="System Architects · Click 5× for Secret Protocol">
+        <span class="sig-accent"></span>
+        <div class="sig-body">
+          <span class="sig-label">CREATED BY</span>
+          <span class="sig-names">
+            <strong>AKSHIT AKKAPATRUNI</strong>
+            <span class="sig-amp">&amp;</span>
+            <strong>AARYAN KUMAR SINGH</strong>
+          </span>
+        </div>
+        <span class="sig-ver mono">v6.0</span>
+      </div>
+      <div class="hint-chip ui-meta-xs text-muted">
+        <span class="standby-dot"></span> Live Shield Preview · Press <strong class="text-cyan">PLAY GAME</strong> to start
+      </div>
+    </footer>
+  </main>
+
+  <!-- =========================================================
+       ACTIVE COMBAT HUD
+       ========================================================= -->
+  <section id="combat-hud" class="ui-layer combat-hud hidden" aria-label="Combat HUD">
+    <!-- Top Left: Core Integrity, Time, Zone & Active Augments -->
+    <div class="hud-left-stack">
+      <div class="hud-top-left glass-panel">
+        <div class="hud-row">
+          <span class="ui-meta-xs text-muted">CORE INTEGRITY</span>
+          <span id="hud-hp-text" class="mono small tabular text-cyan">100 / 100</span>
+        </div>
+        <div class="bar-track hp-track">
+          <div id="hud-hp-fill" class="bar-fill cyan" style="width: 100%"></div>
+        </div>
+        <div class="hud-subrow">
+          <span class="ui-meta-xs text-muted">TIME <strong id="hud-time" class="mono tabular text-white">00:00.0</strong></span>
+          <span class="divider-pipe">|</span>
+          <span id="hud-mode-tag" class="mono micro text-gold">T-01</span>
+        </div>
+        <div class="hud-zone-row">
+          <span id="hud-zone-dot" class="zone-dot"></span>
+          <span id="hud-zone-label" class="ui-meta-xs">ZONE 01 · CRYO CYAN</span>
+        </div>
+      </div>
+
+      <!-- Active Draft Augments -->
+      <div id="hud-augments" class="hud-augments"></div>
+    </div>
+
+    <!-- Top Center: Score, Combo, Streak, Overdrive, Event & Boss -->
+    <div class="hud-top-center">
+      <div class="score-cluster glass-panel">
+        <div class="score-block">
+          <span class="ui-meta-xs text-muted">SCORE</span>
+          <span id="hud-score" class="mono tabular score-val">000000</span>
+        </div>
+        <div class="combo-block" id="hud-combo-wrap">
+          <span class="ui-meta-xs text-muted">MULT</span>
+          <span id="hud-combo" class="mono tabular combo-val">x1.0</span>
+        </div>
+        <div class="streak-block" title="Chain 3 Perfect Deflects for Overdrive">
+          <span class="ui-meta-xs text-muted">STREAK</span>
+          <div class="streak-pips" id="hud-streak-pips">
+            <span class="streak-pip"></span>
+            <span class="streak-pip"></span>
+            <span class="streak-pip"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- v6.0 BEAT-MY-SCORE RIVAL TARGET BAR -->
+      <div id="hud-rival-bar" class="rival-hud-bar glass-panel hidden">
+        <div class="hud-row">
+          <span id="hud-rival-label" class="mono micro text-gold">RIVAL: AKSHIT · 0 PTS</span>
+          <span id="hud-rival-status" class="mono micro tabular text-cyan">0%</span>
+        </div>
+        <div class="bar-track">
+          <div id="hud-rival-fill" class="bar-fill gold" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- v6.0 LIVE MISSION-CONTROL TRANSMISSION HOLOGRAM (PUBLIC EASTER EGG) -->
+      <div id="hud-transmission" class="transmission-card glass-panel hidden" aria-live="polite">
+        <div class="trans-avatar mono" id="trans-code">AK-01</div>
+        <div class="trans-body">
+          <div class="trans-header">
+            <span class="pulse-dot cyan"></span>
+            <span id="trans-sender" class="mono micro text-cyan">MISSION CONTROL // AKSHIT</span>
+          </div>
+          <div id="trans-quote" class="trans-quote">"Clean deflect. Hold the center."</div>
+        </div>
+      </div>
+
+      <div id="hud-overdrive-bar" class="overdrive-bar glass-panel hidden">
+        <div class="hud-row">
+          <span class="display-font small text-gold">SOLAR OVERDRIVE · 2× SCORE &amp; TIME DILATION</span>
+          <span id="hud-overdrive-time" class="mono micro tabular text-gold">5.5s</span>
+        </div>
+        <div class="bar-track">
+          <div id="hud-overdrive-fill" class="bar-fill gold" style="width: 100%"></div>
+        </div>
+      </div>
+
+      <div id="hud-event-banner" class="event-banner glass-panel hidden">
+        <span class="pulse-dot gold"></span>
+        <span id="hud-event-name" class="display-font small text-gold">SECTOR ANOMALY</span>
+        <span class="divider-pipe">|</span>
+        <span id="hud-event-timer" class="mono micro tabular text-white">12.0s</span>
+      </div>
+
+      <div id="hud-boss-bar" class="boss-bar glass-panel hidden">
+        <div class="hud-row">
+          <span id="hud-boss-name" class="display-font small text-crimson">OMEGA RING // BOSS INCURSION</span>
+          <span id="hud-boss-pct" class="mono micro tabular text-crimson">100%</span>
+        </div>
+        <div class="bar-track boss-track">
+          <div id="hud-boss-fill" class="bar-fill crimson" style="width: 100%"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Top Right: Shards, EMP Nova, Quick Mute & Pause -->
+    <div class="hud-top-right">
+      <div class="hud-nova-panel glass-panel">
+        <div class="hud-row">
+          <span id="hud-ult-name" class="ui-meta-xs text-muted">EMP PHASE NOVA</span>
+          <span id="hud-nova-pct" class="mono micro tabular text-cyan">0%</span>
+        </div>
+        <div class="bar-track nova-track">
+          <div id="hud-nova-fill" class="bar-fill cyan" style="width: 0%"></div>
+        </div>
+        <div class="hud-subrow">
+          <span id="hud-nova-status" class="ui-meta-xs text-muted">Charging</span>
+          <span class="divider-pipe">|</span>
+          <span class="mono micro tabular text-gold">◈ <strong id="hud-run-shards">0</strong></span>
+        </div>
+      </div>
+
+      <div class="hud-quick-btns">
+        <button class="icon-btn hud-quick-btn mute-toggle-btn" data-toggle-mute title="Mute / Unmute Audio" aria-label="Toggle Mute">
+          <svg class="icon-sound-on" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <svg class="icon-sound-off hidden" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+        </button>
+        <button id="btn-hud-pause" class="icon-btn hud-quick-btn" title="Pause [ESC]" aria-label="Pause Game">
+          <span class="mono micro">ESC</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Bottom Center: Callouts & Deflect Capacitor -->
+    <div class="hud-bottom-center">
+      <div id="hud-callout" class="hud-callout display-font"></div>
+      <div class="deflect-strip glass-chip">
+        <span class="ui-meta-xs text-muted">DEFLECT CAPACITOR</span>
+        <div class="bar-track deflect-track">
+          <div id="hud-deflect-fill" class="bar-fill gold" style="width: 100%"></div>
+        </div>
+        <span id="hud-deflect-state" class="mono micro text-gold">READY</span>
+      </div>
+    </div>
+
+
+
+    <!-- v5.0 TRAINING SANDBOX / PRACTICE RANGE BAR -->
+    <div id="hud-practice-bar" class="practice-hud-bar glass-panel hidden">
+      <div class="practice-bar-top">
+        <span class="mono micro text-gold">PRACTICE RANGE · INFINITE HP</span>
+        <button id="btn-practice-exit" class="btn-chip mono micro">EXIT RANGE</button>
+      </div>
+      <div class="practice-target-pills" id="practice-target-pills">
+        <button class="practice-pill active mono micro" data-practice-target="dart">DART</button>
+        <button class="practice-pill mono micro" data-practice-target="sniper">SNIPER</button>
+        <button class="practice-pill mono micro" data-practice-target="splitter">SPLITTER</button>
+        <button class="practice-pill mono micro" data-practice-target="blinker">BLINKER</button>
+        <button class="practice-pill mono micro" data-practice-target="prismWarden">PRISM BOSS</button>
+      </div>
+    </div>
+
+    <!-- v5.0 ARCHITECT CLEARANCE BADGE (SECRET CALLSIGN EASTER EGG) -->
+    <div id="hud-architect-badge" class="architect-hud-badge hidden mono micro">
+      ★ ARCHITECT CLEARANCE // <span id="hud-architect-name">ARCHITECT</span>
+    </div>
+
+    <!-- v4.0 LIVE CALIBRATION (10-SECOND INTERACTIVE ONBOARDING) -->
+    <div id="hud-calibration" class="calibration-overlay glass-panel hidden" aria-live="polite">
+      <div class="cal-top">
+        <span id="cal-step-tag" class="mono micro text-gold">CALIBRATION 1 / 3</span>
+        <button id="btn-skip-cal" class="btn-chip mono micro">SKIP</button>
+      </div>
+      <div id="cal-title" class="cal-title display-font">AIM &amp; BLOCK VECTOR</div>
+      <div id="cal-desc" class="cal-desc">Move your cursor (or drag on touch) to align your shield with the incoming dart.</div>
+      <div class="cal-progress-dots" id="cal-dots">
+        <span class="cal-dot active"></span>
+        <span class="cal-dot"></span>
+        <span class="cal-dot"></span>
+      </div>
+    </div>
+
+    <!-- v4.0 MOBILE TOUCH COMBAT CONTROLS (AUTO-SHOWN ON TOUCH DEVICES) -->
+    <div id="touch-controls" class="touch-controls" aria-label="Touch Controls">
+      <button id="btn-touch-deflect" class="touch-action-btn touch-deflect" type="button">
+        <span class="display-font touch-btn-title">DEFLECT</span>
+        <span class="mono micro touch-btn-sub">TIMED PARRY</span>
+      </button>
+      <button id="btn-touch-nova" class="touch-action-btn touch-nova" type="button" disabled>
+        <span id="touch-ult-title" class="display-font touch-btn-title">EMP NOVA</span>
+        <span id="touch-nova-sub" class="mono micro touch-btn-sub">CHARGING</span>
+      </button>
+    </div>
+
+    <div class="combat-creator-stamp">
+      DEAD CENTER v6.0 · <span>AKSHIT AKKAPATRUNI &amp; AARYAN KUMAR SINGH</span>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       MODAL 1: ARMORY (RIGS, COSMETIC SKINS & CORE UPGRADES)
+       ========================================================= -->
+  <div id="modal-armory" class="modal-backdrop side-dock hidden" role="dialog" aria-modal="true" aria-labelledby="armory-title">
+    <div class="modal-panel armory-panel glass-panel corner-brackets">
+      <header class="modal-header">
+        <div>
+          <div class="ui-eyebrow text-cyan">Module 01 · Loadout &amp; Augmentation</div>
+          <h2 id="armory-title" class="display-font">ARMORY</h2>
+        </div>
+        <div class="header-right">
+          <div class="shard-pill">
+            <span class="shard-icon">◈</span>
+            <span id="armory-shards" class="mono tabular">0</span>
+          </div>
+          <button class="close-btn" data-close-modal aria-label="Close">✕</button>
+        </div>
+      </header>
+
+      <!-- Armory Sub-Tabs: Rigs & Upgrades | Active Core Modules | Skins & Deflect FX -->
+      <div class="armory-tabs armory-tabs-3">
+        <button class="armory-tab active display-font" data-armory-tab="systems">RIGS &amp; UPGRADES</button>
+        <button class="armory-tab display-font" data-armory-tab="modules">CORE MODULES</button>
+        <button class="armory-tab display-font" data-armory-tab="skins">SKINS &amp; FX</button>
+      </div>
+
+      <!-- TAB 1: RIGS + 9 PERSISTENT UPGRADES + PRESTIGE OVERCLOCKS -->
+      <div id="armory-tab-systems" class="armory-tab-pane">
+        <div class="rig-section">
+          <div class="ui-meta-xs text-gold section-sublabel">SELECT SHIELD RIG (LIVE PREVIEW)</div>
+          <div id="armory-rig-list" class="rig-cards-grid"></div>
+        </div>
+        <div class="ui-meta-xs text-cyan section-sublabel">CORE SYSTEMS (LV.5 UNLOCKS GOLDEN MASTERY OVERCLOCK)</div>
+        <div id="armory-list" class="armory-grid"></div>
+      </div>
+
+      <!-- TAB 2: SWAPPABLE ACTIVE CORE MODULES (ULTIMATE ABILITIES) -->
+      <div id="armory-tab-modules" class="armory-tab-pane hidden">
+        <div class="ui-meta-xs text-gold section-sublabel">SELECT ACTIVE CORE ULTIMATE ([RMB] / [SPACE] AT 100%)</div>
+        <div id="armory-module-list" class="skins-grid"></div>
+      </div>
+
+      <!-- TAB 3: COSMETIC SHIELD SKINS + DEFLECT IMPACT FX -->
+      <div id="armory-tab-skins" class="armory-tab-pane hidden">
+        <div class="ui-meta-xs text-gold section-sublabel">SHIELD &amp; CORE FINISHES (LIVE PREVIEW)</div>
+        <div id="armory-skin-list" class="skins-grid"></div>
+        <div class="ui-meta-xs text-cyan section-sublabel" style="margin-top:6px;">DEFLECT IMPACT FX (VISUAL KILL-STREAK STYLE)</div>
+        <div id="armory-fx-list" class="skins-grid"></div>
+      </div>
+
+      <footer class="modal-footer">
+        <span class="ui-meta-xs text-muted">Persistent Core Memory · Auto-Saved</span>
+        <button class="btn-secondary" data-close-modal>RETURN</button>
+      </footer>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL 2: CONTRACTS
+       ========================================================= -->
+  <div id="modal-contracts" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="contracts-title">
+    <div class="modal-panel contracts-panel glass-panel corner-brackets">
+      <header class="modal-header">
+        <div>
+          <div class="ui-eyebrow text-gold">Module 02 · Daily Directives</div>
+          <h2 id="contracts-title" class="display-font">DAILY CONTRACTS</h2>
+        </div>
+        <div class="header-right">
+          <div class="timer-pill ui-meta-xs">
+            <span class="text-muted">Rotates in</span>
+            <strong id="contract-timer" class="mono tabular text-cyan">--:--:--</strong>
+          </div>
+          <button class="close-btn" data-close-modal aria-label="Close">✕</button>
+        </div>
+      </header>
+
+      <div id="contracts-list" class="contracts-grid"></div>
+
+      <footer class="modal-footer">
+        <span class="ui-meta-xs text-muted">Complete sorties to advance directives and claim Dark-Matter Shards</span>
+        <button class="btn-secondary" data-close-modal>CLOSE</button>
+      </footer>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL 3: TELEMETRY DOSSIER
+       ========================================================= -->
+  <div id="modal-telemetry" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="telemetry-title">
+    <div class="modal-panel telemetry-panel glass-panel corner-brackets">
+      <header class="modal-header">
+        <div>
+          <div class="ui-eyebrow text-cyan">Module 03 · Career Archive</div>
+          <h2 id="telemetry-title" class="display-font">TELEMETRY DOSSIER</h2>
+        </div>
+        <button class="close-btn" data-close-modal aria-label="Close">✕</button>
+      </header>
+
+      <!-- v5.0 CUSTOM PILOT CALLSIGN (PRINTS ON SCORECARDS + SECRET ARCHITECT CHECK) -->
+      <div class="callsign-bar glass-subpanel">
+        <div class="callsign-left">
+          <span class="ui-meta-xs text-cyan">PILOT CALLSIGN</span>
+          <span id="callsign-clearance-pill" class="clearance-pill hidden mono micro">★ ARCHITECT CLEARANCE</span>
+        </div>
+        <div class="callsign-input-group">
+          <input type="text" id="input-callsign" class="callsign-input mono" maxlength="20" placeholder="ENTER CALLSIGN..." autocomplete="off" />
+          <button id="btn-save-callsign" class="btn-chip mono micro">SAVE TAG</button>
+        </div>
+      </div>
+
+      <div class="armory-tabs armory-tabs-3">
+        <button class="armory-tab active display-font" data-telemetry-tab="overview">CAREER OVERVIEW</button>
+        <button class="armory-tab display-font" data-telemetry-tab="hof">HALL OF FAME</button>
+        <button class="armory-tab display-font" data-telemetry-tab="medals" id="tab-medals-label">MEDALS (0/11)</button>
+      </div>
+
+      <div id="telemetry-tab-overview" class="telemetry-tab-pane">
+        <div id="telemetry-kpis" class="kpi-grid"></div>
+
+        <div class="sparkline-card glass-subpanel">
+          <div class="hud-row">
+            <span class="ui-meta-xs text-cyan">RECENT SORTIE SCORE TRAJECTORY (LAST 15 RUNS)</span>
+            <span id="sparkline-meta" class="mono micro tabular text-muted">NO DATA</span>
+          </div>
+          <canvas id="sparklineCanvas" width="640" height="140"></canvas>
+        </div>
+
+        <div class="recent-runs-wrap glass-subpanel">
+          <div class="ui-meta-xs text-muted recent-title">RECENT SORTIE LOG</div>
+          <div id="recent-runs-list" class="recent-runs-list"></div>
+        </div>
+      </div>
+
+      <div id="telemetry-tab-hof" class="telemetry-tab-pane hidden">
+        <div class="ui-meta-xs text-gold section-sublabel">LOCAL HALL OF FAME · TOP 5 HIGHEST-SCORING SORTIES</div>
+        <div id="hof-list" class="hof-list"></div>
+        <div class="rival-paste-box glass-subpanel">
+          <div class="ui-meta-xs text-cyan">LOAD A FRIEND'S RIVAL CHALLENGE CODE</div>
+          <div class="callsign-input-group" style="margin-top:6px;">
+            <input type="text" id="input-rival-code" class="callsign-input mono" style="flex:1;width:auto;" placeholder="e.g. AKSHIT:18450:S" autocomplete="off" />
+            <button id="btn-load-rival" class="btn-chip mono micro">SET RIVAL</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="telemetry-tab-medals" class="telemetry-tab-pane hidden">
+        <div class="ui-meta-xs text-gold section-sublabel">COMBAT MILESTONES · UNLOCK IN LIVE SORTIES FOR BONUS SHARDS</div>
+        <div id="medals-grid" class="medals-grid"></div>
+      </div>
+
+      <footer class="modal-footer">
+        <span class="footer-credit">Architects · <strong>AKSHIT AKKAPATRUNI &amp; AARYAN KUMAR SINGH</strong></span>
+        <button class="btn-secondary" data-close-modal>CLOSE</button>
+      </footer>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL 4: AUDIO & SETTINGS DECK
+       ========================================================= -->
+  <div id="modal-settings" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div class="modal-panel settings-panel glass-panel corner-brackets">
+      <header class="modal-header">
+        <div>
+          <div class="ui-eyebrow text-cyan">Module 04 · Signal &amp; Interface</div>
+          <h2 id="settings-title" class="display-font">AUDIO &amp; SETTINGS DECK</h2>
+        </div>
+        <button class="close-btn" data-close-modal aria-label="Close">✕</button>
+      </header>
+
+      <div class="settings-columns">
+        <div class="glass-subpanel settings-section">
+          <div class="hud-row">
+            <span class="ui-meta-xs text-cyan">WEB AUDIO SYNTH MIXER</span>
+            <button id="btn-test-audio" class="btn-chip mono micro">TEST CHIME</button>
+          </div>
+          <canvas id="audioVisualizer" width="320" height="68"></canvas>
+
+          <div class="slider-group">
+            <div class="hud-row ui-meta-xs">
+              <label for="slider-master">Master Gain</label>
+              <span id="val-master" class="mono tabular text-cyan">80%</span>
+            </div>
+            <input type="range" id="slider-master" min="0" max="100" value="80" />
+          </div>
+
+          <div class="slider-group">
+            <div class="hud-row ui-meta-xs">
+              <label for="slider-sfx">Tactical SFX</label>
+              <span id="val-sfx" class="mono tabular text-cyan">85%</span>
+            </div>
+            <input type="range" id="slider-sfx" min="0" max="100" value="85" />
+          </div>
+
+          <div class="slider-group">
+            <div class="hud-row ui-meta-xs">
+              <label for="slider-music">Synth Score</label>
+              <span id="val-music" class="mono tabular text-cyan">58%</span>
+            </div>
+            <input type="range" id="slider-music" min="0" max="100" value="58" />
+          </div>
+        </div>
+
+        <div class="glass-subpanel settings-section">
+          <div class="ui-meta-xs text-cyan section-label">TACTICAL FX &amp; DISPLAY</div>
+
+          <label class="toggle-row">
+            <div>
+              <div class="toggle-title">Screen Shake</div>
+              <div class="toggle-sub">Impact recoil and shockwaves</div>
+            </div>
+            <input type="checkbox" id="toggle-shake" checked />
+            <span class="toggle-switch"></span>
+          </label>
+
+          <label class="toggle-row">
+            <div>
+              <div class="toggle-title">Hitstop &amp; Chromatic Impact</div>
+              <div class="toggle-sub">Freeze-frame deflects &amp; breach flashes</div>
+            </div>
+            <input type="checkbox" id="toggle-hitstop" checked />
+            <span class="toggle-switch"></span>
+          </label>
+
+          <label class="toggle-row">
+            <div>
+              <div class="toggle-title">Tactical Scanlines</div>
+              <div class="toggle-sub">Subtle obsidian weave overlay</div>
+            </div>
+            <input type="checkbox" id="toggle-scanlines" checked />
+            <span class="toggle-switch"></span>
+          </label>
+
+          <label class="toggle-row">
+            <div>
+              <div class="toggle-title">Low Particle Mode</div>
+              <div class="toggle-sub">Reduced spark density for older GPUs</div>
+            </div>
+            <input type="checkbox" id="toggle-lowfx" />
+            <span class="toggle-switch"></span>
+          </label>
+
+          <label class="toggle-row">
+            <div>
+              <div class="toggle-title">Live FPS Telemetry</div>
+              <div class="toggle-sub">Top-center frame-rate readout</div>
+            </div>
+            <input type="checkbox" id="toggle-fps" />
+            <span class="toggle-switch"></span>
+          </label>
+
+          <div class="settings-util-row">
+            <button id="btn-replay-calibration" class="btn-secondary settings-util-btn">REPLAY CALIBRATION</button>
+          </div>
+          <div class="danger-zone">
+            <button id="btn-reset-save" class="btn-danger mono micro">PURGE LOCAL SAVE DATA</button>
+          </div>
+        </div>
+      </div>
+
+      <footer class="modal-footer">
+        <span class="footer-credit">DEAD CENTER v6.0 · <strong>AKSHIT AKKAPATRUNI &amp; AARYAN KUMAR SINGH</strong></span>
+        <button class="btn-secondary" data-close-modal>DONE</button>
+      </footer>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL 5: MID-RUN ROGUELITE AUGMENT DRAFT
+       ========================================================= -->
+  <div id="modal-draft" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="draft-title">
+    <div class="modal-panel draft-panel glass-panel corner-brackets">
+      <div class="draft-header">
+        <div class="ui-eyebrow text-gold">Containment Milestone · Choose 1 Augment</div>
+        <h2 id="draft-title" class="display-font">TACTICAL DRAFT</h2>
+        <p class="ui-meta-xs text-muted">Click any module or press [1] [2] [3] to integrate immediately</p>
+      </div>
+      <div id="draft-cards" class="draft-cards-grid"></div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL 6: TACTICAL PAUSE (ESC)
+       ========================================================= -->
+  <div id="modal-pause" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="pause-title">
+    <div class="modal-panel pause-panel glass-panel corner-brackets">
+      <div class="ui-eyebrow text-cyan">Containment Suspended · Standby</div>
+      <h2 id="pause-title" class="pause-heading display-font">TACTICAL PAUSE</h2>
+
+      <div class="pause-telemetry">
+        <div><span class="ui-meta-xs text-muted">TIME</span><strong id="pause-time" class="mono tabular">00:00</strong></div>
+        <div><span class="ui-meta-xs text-muted">SCORE</span><strong id="pause-score" class="mono tabular">0</strong></div>
+        <div><span class="ui-meta-xs text-muted">DEFLECTS</span><strong id="pause-deflects" class="mono tabular">0</strong></div>
+        <div><span class="ui-meta-xs text-muted">SHARDS</span><strong id="pause-shards" class="mono tabular text-gold">0</strong></div>
+      </div>
+
+      <div class="pause-actions">
+        <button id="btn-resume" class="btn-primary">
+          <span class="btn-label">RESUME DEFENSE</span>
+          <span class="btn-sub mono micro">[ESC]</span>
+        </button>
+        <button id="btn-pause-restart" class="btn-secondary">INSTANT RESTART [R]</button>
+        <button id="btn-pause-settings" class="btn-secondary">AUDIO &amp; SETTINGS</button>
+        <button id="btn-pause-abort" class="btn-ghost-danger">ABORT TO COMMAND</button>
+      </div>
+
+      <div class="pause-credits footer-credit">
+        Created by <strong>AKSHIT AKKAPATRUNI &amp; AARYAN KUMAR SINGH</strong>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL 7: POST-RUN BREAKDOWN (DEBRIEF / VICTORY)
+       ========================================================= -->
+  <div id="modal-gameover" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="gameover-title">
+    <div class="modal-panel gameover-panel glass-panel corner-brackets">
+      <header class="gameover-header">
+        <div>
+          <div id="go-status-tag" class="ui-eyebrow text-crimson">Core Breach · Sortie Terminated</div>
+          <h2 id="gameover-title" class="display-font">AFTER-ACTION DEBRIEF</h2>
+        </div>
+        <div id="go-rank-badge" class="rank-badge">A</div>
+      </header>
+
+      <div class="go-metrics-grid">
+        <div class="go-metric glass-subpanel">
+          <span class="ui-meta-xs text-muted">FINAL SCORE</span>
+          <strong id="go-score" class="mono tabular">0</strong>
+          <span id="go-record-tag" class="record-tag mono micro hidden">NEW RECORD</span>
+        </div>
+        <div class="go-metric glass-subpanel">
+          <span class="ui-meta-xs text-muted">SURVIVAL TIME</span>
+          <strong id="go-time" class="mono tabular">00:00.0</strong>
+        </div>
+        <div class="go-metric glass-subpanel">
+          <span class="ui-meta-xs text-muted">PERFECT DEFLECTS</span>
+          <strong id="go-deflects" class="mono tabular text-gold">0</strong>
+        </div>
+        <div class="go-metric glass-subpanel">
+          <span class="ui-meta-xs text-muted">SHARDS EARNED</span>
+          <strong id="go-shards" class="mono tabular text-gold">+0 ◈</strong>
+        </div>
+      </div>
+
+      <div class="go-submetrics ui-meta-xs">
+        <span>MODE: <strong id="go-mode" class="text-cyan">ENDLESS</strong></span>
+        <span class="divider-pipe">|</span>
+        <span>RIG: <strong id="go-rig" class="text-white">STANDARD</strong></span>
+        <span class="divider-pipe">|</span>
+        <span>PEAK ZONE: <strong id="go-zone" class="text-gold">Z-01</strong></span>
+        <span class="divider-pipe">|</span>
+        <span>BOSSES: <strong id="go-bosses" class="text-crimson">0</strong></span>
+      </div>
+
+      <div class="go-contracts-wrap glass-subpanel">
+        <div class="ui-meta-xs text-gold recent-title">CONTRACT PROGRESS DELTA</div>
+        <div id="go-contracts-list" class="go-contracts-list"></div>
+      </div>
+
+      <!-- v4.0 BEAT-MY-SCORE SHAREABLE CHALLENGE BAR -->
+      <div class="share-challenge-bar glass-subpanel">
+        <div class="share-bar-header">
+          <span class="ui-meta-xs text-cyan">BEAT-MY-SCORE CHALLENGE</span>
+          <span id="go-challenge-tag" class="mono micro text-gold">SHARE SCORECARD</span>
+        </div>
+        <div class="share-btn-row">
+          <button id="btn-copy-challenge" class="btn-share-copy display-font">
+            <span>⧉ COPY CHALLENGE CARD</span>
+          </button>
+          <button id="btn-save-scorecard" class="btn-share-png display-font">
+            <span>⬇ SAVE PNG SCORECARD</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="go-actions">
+        <button id="btn-go-restart" class="btn-primary">
+          <span class="btn-label">REDEPLOY IMMEDIATELY</span>
+          <span class="btn-sub mono micro">ZERO-LATENCY RESTART [R]</span>
+        </button>
+        <div class="go-secondary-row">
+          <button id="btn-go-armory" class="btn-secondary">OPEN ARMORY</button>
+          <button id="btn-go-menu" class="btn-secondary">COMMAND DECK</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- =========================================================
+       MODAL 8: VISUAL FIELD MANUAL & PRACTICE RANGE (v5.0)
+       ========================================================= -->
+  <div id="modal-manual" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="manual-title">
+    <div class="modal-panel manual-panel glass-panel corner-brackets">
+      <header class="modal-header">
+        <div>
+          <div class="ui-eyebrow text-cyan">Tactical Reference · Illustrated Field Guide</div>
+          <h2 id="manual-title" class="display-font">FIELD MANUAL</h2>
+        </div>
+        <button class="close-btn" data-close-modal aria-label="Close">✕</button>
+      </header>
+
+      <div class="manual-tabs">
+        <button class="manual-tab active display-font" data-manual-tab="combat">01 · COMBAT BASICS</button>
+        <button class="manual-tab display-font" data-manual-tab="augments">02 · AUGMENTS</button>
+        <button class="manual-tab display-font" data-manual-tab="codex">03 · HOSTILES &amp; BOSSES</button>
+        <button class="manual-tab display-font" data-manual-tab="practice">04 · ZONES &amp; PRACTICE</button>
+      </div>
+
+      <!-- TAB 1: COMBAT BASICS (ILLUSTRATED DIAGRAMS) -->
+      <div id="manual-tab-combat" class="manual-pane">
+        <div id="manual-combat-grid" class="manual-cards-grid"></div>
+      </div>
+
+      <!-- TAB 2: DRAFT AUGMENTS GALLERY (TESLA ARC, SOLAR EDGE, ETC.) -->
+      <div id="manual-tab-augments" class="manual-pane hidden">
+        <div class="ui-meta-xs text-gold section-sublabel">ROGUELITE DRAFT MODULES · PICKED AT 32s &amp; AFTER EVERY BOSS PURGE</div>
+        <div id="manual-augments-grid" class="manual-art-grid"></div>
+      </div>
+
+      <!-- TAB 3: HOSTILES & BOSSES CODEX -->
+      <div id="manual-tab-codex" class="manual-pane hidden">
+        <div class="ui-meta-xs text-crimson section-sublabel">THREAT ARCHETYPES &amp; NAMED BOSS COUNTER-PROTOCOLS</div>
+        <div id="manual-codex-grid" class="manual-art-grid"></div>
+      </div>
+
+      <!-- TAB 4: THREAT SPECTRUM ZONES + TRAINING SANDBOX LAUNCHER -->
+      <div id="manual-tab-practice" class="manual-pane hidden">
+        <div class="ui-meta-xs text-cyan section-sublabel">4-ZONE THREAT SPECTRUM &amp; 3-ACT ESCALATION</div>
+        <div class="zones-strip-grid">
+          <div class="zone-card" style="--zc:#00E5FF"><span class="mono micro">0:00 – 0:40</span><strong>ZONE 01 · CRYO CYAN</strong><p>Act I Flow. Wide sweeps, Darts, first Sniper &amp; Draft.</p></div>
+          <div class="zone-card" style="--zc:#A855F7"><span class="mono micro">0:40 – 1:20</span><strong>ZONE 02 · PLASMA VIOLET</strong><p>Act II Curiosity. Splitters, Blinkers, Events &amp; Omega Ring.</p></div>
+          <div class="zone-card" style="--zc:#FF6B00"><span class="mono micro">1:20 – 2:00</span><strong>ZONE 03 · SOLAR BLAZE</strong><p>Act III Overload. 360° spawns, snare drop &amp; Rail Sovereign.</p></div>
+          <div class="zone-card" style="--zc:#FF0080"><span class="mono micro">2:00+</span><strong>ZONE 04 · SINGULARITY</strong><p>Apex survival. Double-time percussion &amp; Prism Warden rallies.</p></div>
+        </div>
+
+        <div class="practice-launch-box glass-subpanel">
+          <div class="hud-row">
+            <div>
+              <div class="ui-meta-xs text-gold">TRAINING SANDBOX // INFINITE CORE HP</div>
+              <div class="practice-box-desc">Spawn any enemy or the Prism Warden Boss stress-free to master Perfect Deflect timing.</div>
+            </div>
+          </div>
+          <div class="practice-launch-grid">
+            <button class="btn-practice-launch display-font" data-launch-practice="dart">▶ PRACTICE: DART</button>
+            <button class="btn-practice-launch display-font" data-launch-practice="sniper">▶ PRACTICE: SNIPER</button>
+            <button class="btn-practice-launch display-font" data-launch-practice="splitter">▶ PRACTICE: SPLITTER</button>
+            <button class="btn-practice-launch display-font" data-launch-practice="blinker">▶ PRACTICE: BLINKER</button>
+            <button class="btn-practice-launch boss display-font" data-launch-practice="prismWarden">▶ PRACTICE: PRISM BOSS</button>
+          </div>
+        </div>
+      </div>
+
+      <footer class="modal-footer">
+        <span class="footer-credit">DEAD CENTER v6.0 · <strong>AKSHIT AKKAPATRUNI &amp; AARYAN KUMAR SINGH</strong></span>
+        <button class="btn-secondary" data-close-modal>CLOSE MANUAL</button>
+      </footer>
+    </div>
+  </div>
+
+
+  <!-- =========================================================
+       MODAL 9: ABOUT THE CREATORS — ARCHITECTS DOSSIER (v6.0)
+       ========================================================= -->
+  <div id="modal-creators" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="creators-title">
+    <div class="modal-panel creators-panel glass-panel corner-brackets">
+      <header class="modal-header">
+        <div>
+          <div class="ui-eyebrow text-gold">Classified Studio Dossier · Sector 00</div>
+          <h2 id="creators-title" class="display-font">ABOUT THE ARCHITECTS</h2>
+        </div>
+        <button class="close-btn" data-close-modal aria-label="Close">✕</button>
+      </header>
+
+      <p class="creators-manifesto">
+        Two college engineering kids building late-night side quests, breaking prototypes, and vibe-coding high-craft tactical arcade games straight from scratch—zero heavy engines, pure browser steel.
+      </p>
+
+      <div class="architect-cards-grid">
+        <!-- AKSHIT AKKAPATRUNI -->
+        <article class="architect-id-card">
+          <div class="arch-card-top">
+            <div class="arch-emblem">
+              <svg viewBox="0 0 64 64" width="52" height="52" xmlns="http://www.w3.org/2000/svg">
+                <polygon points="32,6 56,20 56,44 32,58 8,44 8,20" fill="#0B111D" stroke="#00E5FF" stroke-width="2.2"/>
+                <path d="M 20 44 L 32 16 L 44 44" fill="none" stroke="#00E5FF" stroke-width="3" stroke-linecap="square"/>
+                <line x1="25" y1="35" x2="39" y2="35" stroke="#FFB800" stroke-width="2.4"/>
+              </svg>
+            </div>
+            <div>
+              <div class="mono micro text-cyan">CALLSIGN // AK-01 · AGE 18</div>
+              <h3 class="arch-name display-font">AKSHIT AKKAPATRUNI</h3>
+              <div class="arch-role ui-meta-xs text-gold">CO-ARCHITECT · SYSTEMS &amp; VIBE DESIGN</div>
+            </div>
+          </div>
+          <p class="arch-bio">
+            18-year-old engineering builder chasing crisp game feel, kinetic combat flow, and late-night side quests that feel like flagship studio drops.
+          </p>
+          <div class="arch-quote mono micro">"Clean deflect. Hold the center."</div>
+        </article>
+
+        <!-- AARYAN KUMAR SINGH -->
+        <article class="architect-id-card">
+          <div class="arch-card-top">
+            <div class="arch-emblem">
+              <svg viewBox="0 0 64 64" width="52" height="52" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="32" cy="32" r="25" fill="#0B111D" stroke="#FFB800" stroke-width="2.2" stroke-dasharray="12 5"/>
+                <polygon points="32,14 48,32 32,50 16,32" fill="none" stroke="#00E5FF" stroke-width="2.4"/>
+                <circle cx="32" cy="32" r="5.5" fill="#FFB800"/>
+              </svg>
+            </div>
+            <div>
+              <div class="mono micro text-gold">CALLSIGN // AR-02 · AGE 19</div>
+              <h3 class="arch-name display-font">AARYAN KUMAR SINGH</h3>
+              <div class="arch-role ui-meta-xs text-cyan">CO-ARCHITECT · CORE ENGINE &amp; PROTOCOLS</div>
+            </div>
+          </div>
+          <p class="arch-bio">
+            19-year-old B.Tech CSE builder turning raw code, algorithmic chaos, and midnight vibe-coding sessions into fast, zero-bloat browser experiences.
+          </p>
+          <div class="arch-quote mono micro">"Threat spike incoming — push to Zone 04."</div>
+        </article>
+      </div>
+
+      <!-- Compact Build Evolution Timeline -->
+      <div class="evolution-strip glass-subpanel">
+        <div class="hud-row">
+          <span class="ui-meta-xs text-cyan">BUILD EVOLUTION TIMELINE (v1.0 → v6.0)</span>
+          <button id="btn-preview-architect-aura" class="btn-chip mono micro text-gold">★ TEST ARCHITECT AURA</button>
+        </div>
+        <div class="evo-steps mono micro">
+          <span><strong>v1.0</strong> Core Loop</span>
+          <span>→</span>
+          <span><strong>v2.0</strong> Drafts &amp; 3 Bosses</span>
+          <span>→</span>
+          <span><strong>v3.0</strong> 4-Zone Spectrum</span>
+          <span>→</span>
+          <span><strong>v4.0</strong> Touch &amp; Medals</span>
+          <span>→</span>
+          <span><strong>v5.0</strong> Manual &amp; OC</span>
+          <span>→</span>
+          <span class="text-gold"><strong>v6.0</strong> Public Launch</span>
+        </div>
+      </div>
+
+      <footer class="modal-footer">
+        <span class="ui-meta-xs text-muted">TIP: WATCH FOR RARE AK-01 &amp; AR-02 PRISM VECTORS IN COMBAT</span>
+        <button class="btn-secondary" data-close-modal>CLOSE DOSSIER</button>
+      </footer>
+    </div>
+  </div>
+
+  <!-- TOAST FEEDBACK LAYER -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <script src="game.js"></script>
+</body>
+</html>
